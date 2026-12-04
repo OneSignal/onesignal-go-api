@@ -22,7 +22,7 @@ type JourneyCondition struct {
 	IncludedSegmentIds []string `json:"included_segment_ids,omitempty"`
 	// segment_membership conditions: Segment UUIDs the user must not belong to.
 	ExcludedSegmentIds []string `json:"excluded_segment_ids,omitempty"`
-	// on_notification_action conditions: the notification action to branch on. Which actions apply depends on the sending node's channel.
+	// on_notification_action conditions: the notification action to branch on. The sending node's channel must support it. New or changed conditions can't use not_received, not_clicked, or not_opened. Older Journeys may still store and return them.
 	Action *string `json:"action,omitempty"`
 	// on_notification_action conditions: id of the sending node this action refers to. Returned on reads; accepted on write.
 	SendingNodeId *string `json:"sending_node_id,omitempty"`

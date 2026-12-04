@@ -7172,11 +7172,23 @@ components:
           type: array
         action:
           description: "on_notification_action conditions: the notification action\
-            \ to branch on. Which actions apply depends on the sending node's channel."
+            \ to branch on. The sending node's channel must support it. New or changed\
+            \ conditions can't use not_received, not_clicked, or not_opened. Older\
+            \ Journeys may still store and return them."
           enum:
           - received
           - clicked
           - opened
+          - sent
+          - failed
+          - unsubscribed
+          - reported_as_spam
+          - hard_bounced
+          - suppressed
+          - replied
+          - not_received
+          - not_clicked
+          - not_opened
           type: string
         sending_node_id:
           description: "on_notification_action conditions: id of the sending node\
