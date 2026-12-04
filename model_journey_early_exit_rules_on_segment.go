@@ -16,8 +16,10 @@ import (
 
 // JourneyEarlyExitRulesOnSegment struct for JourneyEarlyExitRulesOnSegment
 type JourneyEarlyExitRulesOnSegment struct {
-	// Exit when the user enters any of these segments.
+	// The user exits the Journey when they belong to any included segment and no excluded segments.
 	IncludedSegmentIds []string `json:"included_segment_ids,omitempty"`
+	// If the user belongs to any excluded segment, this rule does not trigger an exit. The response omits this field when the list is empty.
+	ExcludedSegmentIds []string `json:"excluded_segment_ids,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -72,10 +74,45 @@ func (o *JourneyEarlyExitRulesOnSegment) SetIncludedSegmentIds(v []string) {
 	o.IncludedSegmentIds = v
 }
 
+// GetExcludedSegmentIds returns the ExcludedSegmentIds field value if set, zero value otherwise.
+func (o *JourneyEarlyExitRulesOnSegment) GetExcludedSegmentIds() []string {
+	if o == nil || o.ExcludedSegmentIds == nil {
+		var ret []string
+		return ret
+	}
+	return o.ExcludedSegmentIds
+}
+
+// GetExcludedSegmentIdsOk returns a tuple with the ExcludedSegmentIds field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *JourneyEarlyExitRulesOnSegment) GetExcludedSegmentIdsOk() ([]string, bool) {
+	if o == nil || o.ExcludedSegmentIds == nil {
+		return nil, false
+	}
+	return o.ExcludedSegmentIds, true
+}
+
+// HasExcludedSegmentIds returns a boolean if a field has been set.
+func (o *JourneyEarlyExitRulesOnSegment) HasExcludedSegmentIds() bool {
+	if o != nil && o.ExcludedSegmentIds != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetExcludedSegmentIds gets a reference to the given []string and assigns it to the ExcludedSegmentIds field.
+func (o *JourneyEarlyExitRulesOnSegment) SetExcludedSegmentIds(v []string) {
+	o.ExcludedSegmentIds = v
+}
+
 func (o JourneyEarlyExitRulesOnSegment) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
 	if o.IncludedSegmentIds != nil {
 		toSerialize["included_segment_ids"] = o.IncludedSegmentIds
+	}
+	if o.ExcludedSegmentIds != nil {
+		toSerialize["excluded_segment_ids"] = o.ExcludedSegmentIds
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -96,6 +133,7 @@ func (o *JourneyEarlyExitRulesOnSegment) UnmarshalJSON(bytes []byte) (err error)
 
 	if err = json.Unmarshal(bytes, &additionalProperties); err == nil {
 		delete(additionalProperties, "included_segment_ids")
+		delete(additionalProperties, "excluded_segment_ids")
 		o.AdditionalProperties = additionalProperties
 	}
 
