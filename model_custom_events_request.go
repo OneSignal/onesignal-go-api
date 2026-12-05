@@ -16,6 +16,7 @@ import (
 
 // CustomEventsRequest struct for CustomEventsRequest
 type CustomEventsRequest struct {
+	// Array of event objects to be recorded. Maximum size of each event's properties is under 2 KB. Maximum size of request is 1 MB.
 	Events []CustomEvent `json:"events"`
 	AdditionalProperties map[string]interface{}
 }
