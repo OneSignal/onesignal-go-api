@@ -3483,17 +3483,7 @@ CSV File Format:
   | created_at | Date and time the device record was created in OneSignal. Mobile - first time they opened the app with OneSignal SDK. Web - first time the user subscribed to the site. |
   | invalid_identifier | t = unsubscribed, f = subscibed |
   | badge_count | Current number of badges on the device |
-- Extra Columns:
-  | Field | Details |
-  | --- | --- |
-  | external_user_id | Your User Id set on the device |
-  | notification_types | Notification types |
-  | location | Location points (Latitude and Longitude) set on the device. |
-  | country | Country code |
-  | rooted | Android device rooted or not |
-  | ip | IP Address of the device if being tracked. See Handling Personal Data. |
-  | web_auth | Web Only authorization key. |
-  | web_p256 | Web Only p256 key. |
+- Extra Columns: set extra_fields in the request body. The extra_fields description lists the supported values.
 
 
  @param ctx context.Context - for authentication, logging, cancellation, deadlines, tracing, etc. Passed from http.Request or context.Background().
@@ -3574,6 +3564,16 @@ func (a *DefaultApiService) ExportSubscriptionsExecute(r ApiExportSubscriptionsR
 			error: localVarHTTPResponse.Status,
 		}
 		if localVarHTTPResponse.StatusCode == 400 {
+			var v GenericError
+			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
+			if err != nil {
+				newErr.error = localVarHTTPResponse.Status + ": " + err.Error()
+				return localVarReturnValue, localVarHTTPResponse, newErr
+			}
+			newErr.model = v
+			return localVarReturnValue, localVarHTTPResponse, newErr
+		}
+		if localVarHTTPResponse.StatusCode == 403 {
 			var v GenericError
 			err = a.client.decode(&v, localVarBody, localVarHTTPResponse.Header.Get("Content-Type"))
 			if err != nil {

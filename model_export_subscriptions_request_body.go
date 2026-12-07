@@ -16,12 +16,16 @@ import (
 
 // ExportSubscriptionsRequestBody struct for ExportSubscriptionsRequestBody
 type ExportSubscriptionsRequestBody struct {
-	// Additional fields that you wish to include. Currently supports location, country, rooted, notification_types, ip, external_user_id, web_auth, and web_p256.
+	// Additional columns to include in the CSV, added after the default columns. If omitted, the export contains only the default columns. Supported values: external_user_id, onesignal_id, location, country, rooted, ip, web_auth, web_p256, unsubscribed_at, notification_types, timezone_id, external_id, phone_number, test_subscription_name, as_id.
 	ExtraFields []string `json:"extra_fields,omitempty"`
 	// Export all devices with a last_active timestamp greater than this time.  Unixtime in seconds.
 	LastActiveSince *string `json:"last_active_since,omitempty"`
-	// Export all devices belonging to the segment.
+	// The name of a segment to filter the export. Only subscriptions that belong to this segment are included in the CSV. Cannot be sent with segment_id.
 	SegmentName *string `json:"segment_name,omitempty"`
+	// The ID of a segment to filter the export, as a UUID. Only subscriptions that belong to this segment are included in the CSV. Cannot be sent with segment_name. Omit both fields to export all subscriptions in the app.
+	SegmentId *string `json:"segment_id,omitempty"`
+	// Set to true to include unsubscribed subscriptions in the export. Defaults to false when segment_id or segment_name is provided, so segment-filtered exports only return subscribed subscriptions. Defaults to true when no segment is provided.
+	IncludeUnsubscribed NullableBool `json:"include_unsubscribed,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -140,6 +144,80 @@ func (o *ExportSubscriptionsRequestBody) SetSegmentName(v string) {
 	o.SegmentName = &v
 }
 
+// GetSegmentId returns the SegmentId field value if set, zero value otherwise.
+func (o *ExportSubscriptionsRequestBody) GetSegmentId() string {
+	if o == nil || o.SegmentId == nil {
+		var ret string
+		return ret
+	}
+	return *o.SegmentId
+}
+
+// GetSegmentIdOk returns a tuple with the SegmentId field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ExportSubscriptionsRequestBody) GetSegmentIdOk() (*string, bool) {
+	if o == nil || o.SegmentId == nil {
+		return nil, false
+	}
+	return o.SegmentId, true
+}
+
+// HasSegmentId returns a boolean if a field has been set.
+func (o *ExportSubscriptionsRequestBody) HasSegmentId() bool {
+	if o != nil && o.SegmentId != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetSegmentId gets a reference to the given string and assigns it to the SegmentId field.
+func (o *ExportSubscriptionsRequestBody) SetSegmentId(v string) {
+	o.SegmentId = &v
+}
+
+// GetIncludeUnsubscribed returns the IncludeUnsubscribed field value if set, zero value otherwise (both if not set or set to explicit null).
+func (o *ExportSubscriptionsRequestBody) GetIncludeUnsubscribed() bool {
+	if o == nil || o.IncludeUnsubscribed.Get() == nil {
+		var ret bool
+		return ret
+	}
+	return *o.IncludeUnsubscribed.Get()
+}
+
+// GetIncludeUnsubscribedOk returns a tuple with the IncludeUnsubscribed field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+// NOTE: If the value is an explicit nil, `nil, true` will be returned
+func (o *ExportSubscriptionsRequestBody) GetIncludeUnsubscribedOk() (*bool, bool) {
+	if o == nil {
+		return nil, false
+	}
+	return o.IncludeUnsubscribed.Get(), o.IncludeUnsubscribed.IsSet()
+}
+
+// HasIncludeUnsubscribed returns a boolean if a field has been set.
+func (o *ExportSubscriptionsRequestBody) HasIncludeUnsubscribed() bool {
+	if o != nil && o.IncludeUnsubscribed.IsSet() {
+		return true
+	}
+
+	return false
+}
+
+// SetIncludeUnsubscribed gets a reference to the given NullableBool and assigns it to the IncludeUnsubscribed field.
+func (o *ExportSubscriptionsRequestBody) SetIncludeUnsubscribed(v bool) {
+	o.IncludeUnsubscribed.Set(&v)
+}
+// SetIncludeUnsubscribedNil sets the value for IncludeUnsubscribed to be an explicit nil
+func (o *ExportSubscriptionsRequestBody) SetIncludeUnsubscribedNil() {
+	o.IncludeUnsubscribed.Set(nil)
+}
+
+// UnsetIncludeUnsubscribed ensures that no value is present for IncludeUnsubscribed, not even an explicit nil
+func (o *ExportSubscriptionsRequestBody) UnsetIncludeUnsubscribed() {
+	o.IncludeUnsubscribed.Unset()
+}
+
 func (o ExportSubscriptionsRequestBody) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
 	if o.ExtraFields != nil {
@@ -150,6 +228,12 @@ func (o ExportSubscriptionsRequestBody) MarshalJSON() ([]byte, error) {
 	}
 	if o.SegmentName != nil {
 		toSerialize["segment_name"] = o.SegmentName
+	}
+	if o.SegmentId != nil {
+		toSerialize["segment_id"] = o.SegmentId
+	}
+	if o.IncludeUnsubscribed.IsSet() {
+		toSerialize["include_unsubscribed"] = o.IncludeUnsubscribed.Get()
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -172,6 +256,8 @@ func (o *ExportSubscriptionsRequestBody) UnmarshalJSON(bytes []byte) (err error)
 		delete(additionalProperties, "extra_fields")
 		delete(additionalProperties, "last_active_since")
 		delete(additionalProperties, "segment_name")
+		delete(additionalProperties, "segment_id")
+		delete(additionalProperties, "include_unsubscribed")
 		o.AdditionalProperties = additionalProperties
 	}
 
