@@ -22,7 +22,7 @@ type JourneyCondition struct {
 	IncludedSegmentIds []string `json:"included_segment_ids,omitempty"`
 	// segment_membership conditions: Segment UUIDs the user must not belong to.
 	ExcludedSegmentIds []string `json:"excluded_segment_ids,omitempty"`
-	// on_notification_action conditions: the notification action to branch on. Which actions apply depends on the sending node's channel.
+	// on_notification_action conditions: the notification action to branch on. The sending node's channel must support it. New or changed conditions can't use not_received, not_clicked, or not_opened. Older Journeys may still store and return them.
 	Action *string `json:"action,omitempty"`
 	// on_notification_action conditions: id of the sending node this action refers to. Returned on reads; accepted on write.
 	SendingNodeId *string `json:"sending_node_id,omitempty"`
@@ -32,7 +32,7 @@ type JourneyCondition struct {
 	Name *string `json:"name,omitempty"`
 	// Event attribute matchers, as a list of condition groups. Send a single group whose conditions are AND'd together. More than one group is rejected.
 	Attributes [][]JourneyEventAttribute `json:"attributes,omitempty"`
-	// event_trigger conditions: match incoming event properties against the journey's entry event. Only valid on event-triggered journeys.
+	// event_trigger conditions: match incoming event properties against the journey's entry event. Only valid on event-triggered journeys. Each item must have entry_event_key and incoming_event_key, and both values must be non-empty strings.
 	EntryEventMatchAttributes []map[string]interface{} `json:"entry_event_match_attributes,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
