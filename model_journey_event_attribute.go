@@ -18,7 +18,7 @@ import (
 type JourneyEventAttribute struct {
 	// Event attribute key.
 	Key string `json:"key"`
-	// Comparison operator.
+	// Comparison operator. New or changed conditions can't use before or after. Older Journeys may still store and return them.
 	Operator string `json:"operator"`
 	// Value to compare against. Not required for exists and not_exists.
 	Value *string `json:"value,omitempty"`
