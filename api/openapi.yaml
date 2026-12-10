@@ -5441,7 +5441,10 @@ components:
             \ and/or an object (for example with `invalid_aliases`, `invalid_external_user_ids`,\
             \ or `invalid_player_ids`) depending on the API response; HTTP may still\
             \ be 200 with partial success. Typed SDKs model this loosely so both shapes\
-            \ deserialize."
+            \ deserialize. The array can hold more than one reason. If SMS sending\
+            \ is disabled for the app, the array holds one reason per cause: `Sending\
+            \ disabled: volume limit exceeded`, `Sending disabled: spend limit exceeded`,\
+            \ or `Sending disabled: SMS account misconfigured`."
       type: object
     EstimateNotificationRecipientsRequest:
       allOf:
@@ -10216,8 +10219,13 @@ components:
         email_warm_up:
           $ref: '#/components/schemas/EmailWarmUpRequest'
         sms_from:
-          description: "Channel: SMS\nPhone Number used to send SMS. Should be a registered\
-            \ Twilio phone number in E.164 format.\n"
+          description: "Channel: SMS\nThe ID of the sender used to send the SMS or\
+            \ MMS. The ID shows in parentheses next to the name of the sender in Settings\
+            \ > SMS / RCS setup > Senders. Depending on the sender, the ID is a UUID,\
+            \ a Messaging Service ID (e.g. `MGxxxxxxxxxxxxxxx`), or a phone number\
+            \ in E.164 format (e.g. `+12065550123`). Defaults to your default sender.\
+            \ If you use per-sender opt-out with a Messaging Service, use the Messaging\
+            \ Service ID, so that opt-outs from any of its numbers apply.\n"
           nullable: true
           type: string
           writeOnly: true
