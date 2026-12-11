@@ -8,7 +8,7 @@ info:
     customer engagement strategies. Learn more at onesignal.com
   termsOfService: https://onesignal.com/tos
   title: OneSignal
-  version: 5.20.0
+  version: 5.21.0
 servers:
 - url: https://api.onesignal.com
 paths:
@@ -3243,6 +3243,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/GenericError'
           description: Forbidden
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unprocessable Entity. The error code journey-too-deeply-nested
+            means that the journey nests branching steps too deeply for the API to
+            represent. Use the dashboard to view or edit the journey.
         "429":
           content:
             application/json:
@@ -3356,6 +3364,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/GenericError'
           description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unprocessable Entity. The error code journey-too-deeply-nested
+            means that the journey nests branching steps too deeply for the API to
+            represent. Use the dashboard to view or edit the journey.
         "429":
           content:
             application/json:
@@ -3439,7 +3455,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenericError'
-          description: Unprocessable Entity
+          description: "Unprocessable Entity. Error codes include journey-too-deeply-nested,\
+            \ which means that the journey nests branching steps too deeply for the\
+            \ API to represent. Use the dashboard to view or edit the journey."
         "429":
           content:
             application/json:
@@ -3516,6 +3534,14 @@ paths:
               schema:
                 $ref: '#/components/schemas/GenericError'
           description: Not Found
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unprocessable Entity. The error code journey-too-deeply-nested
+            means that the journey nests branching steps too deeply for the API to
+            represent. Use the dashboard to view or edit the journey.
         "429":
           content:
             application/json:
@@ -3666,7 +3692,9 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/GenericError'
-          description: Unprocessable Entity
+          description: "Unprocessable Entity. Error codes include journey-too-deeply-nested,\
+            \ which means that the journey nests branching steps too deeply for the\
+            \ API to represent. Use the dashboard to view or edit the journey."
         "429":
           content:
             application/json:
@@ -3912,6 +3940,534 @@ paths:
       security:
       - organization_api_key: []
       summary: List audit logs
+  /apps/{app_id}/in_app_messages:
+    get:
+      description: "Retrieve a paginated list of the in-app messages in an app, newest\
+        \ first. Each in-app message is returned in a summary representation; use\
+        \ View in-app message for the HTML, targeting, and triggers."
+      operationId: view_in_app_messages
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      - description: "In-app messages per page, up to `20`. A larger value returns\
+          \ `20`. A value below `1` also returns `20`."
+        explode: true
+        in: query
+        name: limit
+        required: false
+        schema:
+          default: 20
+          example: 20
+          type: integer
+        style: form
+      - description: Number of in-app messages to skip.
+        explode: true
+        in: query
+        name: offset
+        required: false
+        schema:
+          default: 0
+          example: 0
+          minimum: 0
+          type: integer
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageListResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: View in-app messages
+    post:
+      description: "Create a custom HTML in-app message with a schedule, audience,\
+        \ and triggers. Returns the `id` of the new in-app message. The in-app message\
+        \ is shown full screen with no margin."
+      operationId: create_in_app_message
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateInAppMessageRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageIdResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Forbidden
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: Create in-app message
+  /apps/{app_id}/in_app_messages/{in_app_message_id}:
+    delete:
+      description: Permanently delete an in-app message by its UUID. Deletion cannot
+        be undone. An in-app message used by a Journey cannot be deleted.
+      operationId: delete_in_app_message
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      - description: UUID of the in-app message to delete.
+        explode: false
+        in: path
+        name: in_app_message_id
+        required: true
+        schema:
+          example: YOUR_IN_APP_MESSAGE_ID
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageDeleteResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: Delete in-app message
+    get:
+      description: "Retrieve a single in-app message by its UUID, including its HTML,\
+        \ schedule, audience, triggers, and redisplay settings."
+      operationId: view_in_app_message
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      - description: UUID of the in-app message to retrieve.
+        explode: false
+        in: path
+        name: in_app_message_id
+        required: true
+        schema:
+          example: YOUR_IN_APP_MESSAGE_ID
+          type: string
+        style: simple
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageDetailResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: View in-app message
+    put:
+      description: "Replace a custom HTML in-app message's definition. An update replaces\
+        \ the whole in-app message and is not a patch: `html`, `start_time`, `end_time`,\
+        \ and `triggers` are required on every request. Read the in-app message with\
+        \ View in-app message first and send the stored values back for anything you\
+        \ are not changing."
+      operationId: update_in_app_message
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      - description: UUID of the in-app message to update.
+        explode: false
+        in: path
+        name: in_app_message_id
+        required: true
+        schema:
+          example: YOUR_IN_APP_MESSAGE_ID
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateInAppMessageRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageIdResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Not Found
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Conflict
+        "422":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unprocessable Entity
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: Update in-app message
+  /apps/{app_id}/in_app_messages/{in_app_message_id}/set_enabled:
+    put:
+      description: Pause or resume delivery of an in-app message without changing
+        its content. A paused in-app message is not shown to anyone.
+      operationId: pause_or_resume_in_app_message
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      - description: UUID of the in-app message to pause or resume.
+        explode: false
+        in: path
+        name: in_app_message_id
+        required: true
+        schema:
+          example: YOUR_IN_APP_MESSAGE_ID
+          type: string
+        style: simple
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/SetInAppMessageEnabledRequest'
+        required: true
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageStatusResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "403":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Forbidden
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: Pause or resume in-app message
+  /apps/{app_id}/in_app_messages/{in_app_message_id}/stats:
+    get:
+      description: "Retrieve all-time impression and click totals for an in-app message.\
+        \ Without `group_by` the response is one row for the whole in-app message.\
+        \ With `group_by` it is one row per page, per clickable element, or per combination\
+        \ of the two."
+      operationId: view_in_app_message_stats
+      parameters:
+      - description: Your OneSignal App ID in UUID v4 format.
+        explode: false
+        in: path
+        name: app_id
+        required: true
+        schema:
+          example: YOUR_APP_ID
+          type: string
+        style: simple
+      - description: UUID of the in-app message to retrieve stats for.
+        explode: false
+        in: path
+        name: in_app_message_id
+        required: true
+        schema:
+          example: YOUR_IN_APP_MESSAGE_ID
+          type: string
+        style: simple
+      - description: "Dimensions each row is grouped by: `page_name`, `element_name`,\
+          \ or both, comma-separated. Omit for a single row of totals for the whole\
+          \ in-app message."
+        explode: false
+        in: query
+        name: group_by
+        required: false
+        schema:
+          items:
+            enum:
+            - page_name
+            - element_name
+            type: string
+          type: array
+        style: form
+      - description: Which clicks the `clicks` field counts. `all` counts every click.
+          `first` counts only the first click a user makes on the in-app message.
+          Later clicks on any element are not counted.
+        explode: true
+        in: query
+        name: click_type
+        required: false
+        schema:
+          default: all
+          enum:
+          - all
+          - first
+          type: string
+        style: form
+      - description: "Only include these pages, comma-separated. Requires `page_name`\
+          \ in `group_by`."
+        explode: false
+        in: query
+        name: page_names
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: "Only include these clickable elements, comma-separated. For\
+          \ custom HTML in-app messages, element names are the `data-onesignal-unique-label`\
+          \ values. Requires `element_name` in `group_by`."
+        explode: false
+        in: query
+        name: element_names
+        required: false
+        schema:
+          items:
+            type: string
+          type: array
+        style: form
+      - description: Include pages that have been removed from the in-app message.
+          No effect without `group_by`.
+        explode: true
+        in: query
+        name: show_deleted_pages
+        required: false
+        schema:
+          default: false
+          type: boolean
+        style: form
+      - description: Include clickable elements that have been removed from the in-app
+          message. No effect without `group_by`.
+        explode: true
+        in: query
+        name: show_deleted_elements
+        required: false
+        schema:
+          default: false
+          type: boolean
+        style: form
+      responses:
+        "200":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InAppMessageStatsResponse'
+          description: OK
+        default:
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Unexpected error
+        "400":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Bad Request
+        "404":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GenericError'
+          description: Not Found
+        "429":
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RateLimitError'
+          description: Rate Limit Exceeded
+      security:
+      - rest_api_key: []
+      summary: View in-app message stats
 components:
   requestBodies:
     get_notification_history_request_body:
@@ -5441,7 +5997,10 @@ components:
             \ and/or an object (for example with `invalid_aliases`, `invalid_external_user_ids`,\
             \ or `invalid_player_ids`) depending on the API response; HTTP may still\
             \ be 200 with partial success. Typed SDKs model this loosely so both shapes\
-            \ deserialize."
+            \ deserialize. The array can hold more than one reason. If SMS sending\
+            \ is disabled for the app, the array holds one reason per cause: `Sending\
+            \ disabled: volume limit exceeded`, `Sending disabled: spend limit exceeded`,\
+            \ or `Sending disabled: SMS account misconfigured`."
       type: object
     EstimateNotificationRecipientsRequest:
       allOf:
@@ -9363,6 +9922,1384 @@ components:
             $ref: '#/components/schemas/JourneyValidationError'
           type: array
       type: object
+    InAppMessageTriggerCondition:
+      example:
+        kind: custom
+        property: property
+        id: id
+        value: ""
+        operator: greater
+      properties:
+        id:
+          description: UUID of the condition. Returned in responses. Optional in requests.
+          type: string
+        kind:
+          description: '`custom` compares a trigger your app sets through the SDK.
+            `session_time` is seconds since the current session started. `min_time_since`
+            is seconds since the last in-app message was shown.'
+          enum:
+          - custom
+          - session_time
+          - min_time_since
+          type: string
+        property:
+          description: The trigger key your app sets through the SDK. Required for
+            `custom`. Omit for the time kinds.
+          type: string
+        operator:
+          description: How the trigger value is compared with `value`.
+          enum:
+          - greater
+          - less
+          - greater_or_equal
+          - less_or_equal
+          - equal
+          - not_equal
+          - exists
+          - not_exists
+          type: string
+        value:
+          description: A string for `custom`. An integer from `1` to `2147483647`
+            for `session_time` and `min_time_since`. Not required for `custom` with
+            `exists` or `not_exists`.
+      required:
+      - kind
+      - operator
+      type: object
+    InAppMessageTriggerSet:
+      example:
+        id: id
+        conditions:
+        - kind: custom
+          property: property
+          id: id
+          value: ""
+          operator: greater
+        - kind: custom
+          property: property
+          id: id
+          value: ""
+          operator: greater
+        - kind: custom
+          property: property
+          id: id
+          value: ""
+          operator: greater
+        - kind: custom
+          property: property
+          id: id
+          value: ""
+          operator: greater
+        - kind: custom
+          property: property
+          id: id
+          value: ""
+          operator: greater
+      properties:
+        id:
+          description: UUID of the trigger set. Returned in responses. Optional in
+            requests.
+          type: string
+        conditions:
+          description: Conditions that must all hold for the set to fire. Maximum
+            30.
+          items:
+            $ref: '#/components/schemas/InAppMessageTriggerCondition'
+          maxItems: 30
+          type: array
+      required:
+      - conditions
+      type: object
+    InAppMessageListItem:
+      description: Summary of an in-app message returned by the list endpoint.
+      example:
+        start_time: start_time
+        is_active: true
+        label_ids:
+        - label_ids
+        - label_ids
+        name: name
+        end_time: end_time
+        created_at: created_at
+        created_source: api
+        id: id
+        app_id: app_id
+        enabled: true
+        status: scheduled
+      properties:
+        id:
+          description: UUID of the in-app message.
+          type: string
+        app_id:
+          description: UUID of the app that owns the in-app message.
+          type: string
+        name:
+          description: Name shown in the dashboard.
+          type: string
+        status:
+          description: "`scheduled` (enabled, before `start_time`), `active`, `complete`\
+            \ (past `end_time`), or `disabled` (paused or saved as a draft)."
+          enum:
+          - scheduled
+          - active
+          - complete
+          - disabled
+          type: string
+        enabled:
+          description: '`false` while the in-app message is paused or saved as a draft.'
+          type: boolean
+        is_active:
+          description: '`true` when the in-app message is enabled and inside its schedule.'
+          type: boolean
+        start_time:
+          description: When the in-app message becomes eligible to display.
+          type: string
+        end_time:
+          description: When the in-app message stops displaying. `null` means no end.
+          nullable: true
+          type: string
+        created_at:
+          description: When the in-app message was created.
+          type: string
+        created_source:
+          description: "`api` for in-app messages created through this API, otherwise\
+            \ `dashboard`."
+          enum:
+          - api
+          - dashboard
+          type: string
+        label_ids:
+          description: Dashboard labels on the in-app message. Can be `null`. Read-only.
+          items:
+            type: string
+          nullable: true
+          type: array
+      type: object
+    InAppMessageDetail:
+      description: Full in-app message returned by View in-app message.
+      example:
+        is_active: true
+        label_ids:
+        - label_ids
+        - label_ids
+        end_time: end_time
+        excluded_segment_ids:
+        - excluded_segment_ids
+        - excluded_segment_ids
+        created_at: created_at
+        created_source: api
+        redisplay_limit: 1
+        triggers:
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        enabled: true
+        start_time: start_time
+        display_duration: 0
+        included_segment_ids:
+        - included_segment_ids
+        - included_segment_ids
+        name: name
+        html: html
+        id: id
+        app_id: app_id
+        redisplay_delay: 6
+        status: scheduled
+      properties:
+        id:
+          description: UUID of the in-app message.
+          type: string
+        app_id:
+          description: UUID of the app that owns the in-app message.
+          type: string
+        name:
+          description: Name shown in the dashboard.
+          type: string
+        status:
+          description: "`scheduled` (enabled, before `start_time`), `active`, `complete`\
+            \ (past `end_time`), or `disabled` (paused or saved as a draft)."
+          enum:
+          - scheduled
+          - active
+          - complete
+          - disabled
+          type: string
+        enabled:
+          description: '`false` while the in-app message is paused or saved as a draft.'
+          type: boolean
+        is_active:
+          description: '`true` when the in-app message is enabled and inside its schedule.'
+          type: boolean
+        start_time:
+          description: When the in-app message becomes eligible to display.
+          type: string
+        end_time:
+          description: When the in-app message stops displaying. `null` means no end.
+          nullable: true
+          type: string
+        created_at:
+          description: When the in-app message was created.
+          type: string
+        created_source:
+          description: "`api` for in-app messages created through this API, otherwise\
+            \ `dashboard`."
+          enum:
+          - api
+          - dashboard
+          type: string
+        label_ids:
+          description: Dashboard labels on the in-app message. Can be `null`. Read-only.
+          items:
+            type: string
+          nullable: true
+          type: array
+        display_duration:
+          description: Seconds the in-app message stays on screen. `0` keeps it until
+            dismissed.
+          type: integer
+        redisplay_delay:
+          description: Seconds between showings to the same user. `null` with a `null`
+            `redisplay_limit` means the in-app message shows once.
+          nullable: true
+          type: integer
+        redisplay_limit:
+          description: Maximum re-showings per user. `2147483647` means unlimited.
+          nullable: true
+          type: integer
+        included_segment_ids:
+          description: UUIDs of the Segments the in-app message is shown to.
+          items:
+            type: string
+          type: array
+        excluded_segment_ids:
+          description: UUIDs of the Segments the in-app message is never shown to.
+          items:
+            type: string
+          type: array
+        triggers:
+          description: Trigger sets. The in-app message shows when any set fires.
+            An empty array means the in-app message shows on app open.
+          items:
+            $ref: '#/components/schemas/InAppMessageTriggerSet'
+          type: array
+        html:
+          description: "The in-app message's HTML. For an in-app message with language\
+            \ variants, the HTML of its default language. For an in-app message built\
+            \ with the Block Editor, the rendered HTML of its default language."
+          nullable: true
+          type: string
+      type: object
+    InAppMessageListPayload:
+      example:
+        offset: 6
+        total_count: 1
+        limit: 0
+        items:
+        - start_time: start_time
+          is_active: true
+          label_ids:
+          - label_ids
+          - label_ids
+          name: name
+          end_time: end_time
+          created_at: created_at
+          created_source: api
+          id: id
+          app_id: app_id
+          enabled: true
+          status: scheduled
+        - start_time: start_time
+          is_active: true
+          label_ids:
+          - label_ids
+          - label_ids
+          name: name
+          end_time: end_time
+          created_at: created_at
+          created_source: api
+          id: id
+          app_id: app_id
+          enabled: true
+          status: scheduled
+      properties:
+        items:
+          description: "Summary objects, newest first."
+          items:
+            $ref: '#/components/schemas/InAppMessageListItem'
+          type: array
+        limit:
+          description: Page size applied to this response.
+          type: integer
+        offset:
+          description: Number of in-app messages skipped.
+          type: integer
+        total_count:
+          description: Total in-app messages in the app that this API can return.
+          type: integer
+      type: object
+    InAppMessageListResponse:
+      example:
+        payload:
+          offset: 6
+          total_count: 1
+          limit: 0
+          items:
+          - start_time: start_time
+            is_active: true
+            label_ids:
+            - label_ids
+            - label_ids
+            name: name
+            end_time: end_time
+            created_at: created_at
+            created_source: api
+            id: id
+            app_id: app_id
+            enabled: true
+            status: scheduled
+          - start_time: start_time
+            is_active: true
+            label_ids:
+            - label_ids
+            - label_ids
+            name: name
+            end_time: end_time
+            created_at: created_at
+            created_source: api
+            id: id
+            app_id: app_id
+            enabled: true
+            status: scheduled
+        success: true
+      properties:
+        success:
+          description: '`true` when the request succeeded.'
+          type: boolean
+        payload:
+          $ref: '#/components/schemas/InAppMessageListPayload'
+      type: object
+    InAppMessageDetailResponse:
+      example:
+        payload:
+          is_active: true
+          label_ids:
+          - label_ids
+          - label_ids
+          end_time: end_time
+          excluded_segment_ids:
+          - excluded_segment_ids
+          - excluded_segment_ids
+          created_at: created_at
+          created_source: api
+          redisplay_limit: 1
+          triggers:
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          enabled: true
+          start_time: start_time
+          display_duration: 0
+          included_segment_ids:
+          - included_segment_ids
+          - included_segment_ids
+          name: name
+          html: html
+          id: id
+          app_id: app_id
+          redisplay_delay: 6
+          status: scheduled
+        success: true
+      properties:
+        success:
+          description: '`true` when the request succeeded.'
+          type: boolean
+        payload:
+          $ref: '#/components/schemas/InAppMessageDetail'
+      type: object
+    InAppMessageIdPayload:
+      example:
+        id: id
+      properties:
+        id:
+          description: UUID of the in-app message.
+          type: string
+      type: object
+    InAppMessageIdResponse:
+      example:
+        payload:
+          id: id
+        success: true
+      properties:
+        success:
+          description: '`true` when the request succeeded.'
+          type: boolean
+        payload:
+          $ref: '#/components/schemas/InAppMessageIdPayload'
+      type: object
+    InAppMessageDeleteResponse:
+      example:
+        payload:
+          success: true
+        success: true
+      properties:
+        success:
+          description: '`true` when the request succeeded.'
+          type: boolean
+        payload:
+          $ref: '#/components/schemas/GenericSuccessBoolResponse'
+      type: object
+    InAppMessageStatusPayload:
+      example:
+        status: scheduled
+      properties:
+        status:
+          description: "The in-app message's new status: `disabled` after pausing.\
+            \ `active`, `scheduled`, or `complete` after resuming, depending on its\
+            \ schedule."
+          enum:
+          - scheduled
+          - active
+          - complete
+          - disabled
+          type: string
+      type: object
+    InAppMessageStatusResponse:
+      example:
+        payload:
+          status: scheduled
+        success: true
+      properties:
+        success:
+          description: '`true` when the request succeeded.'
+          type: boolean
+        payload:
+          $ref: '#/components/schemas/InAppMessageStatusPayload'
+      type: object
+    InAppMessageStatsRow:
+      example:
+        page_name: page_name
+        clicks: 6
+        impressions: 0
+        element_name: element_name
+      properties:
+        page_name:
+          description: Present when `page_name` is in `group_by`.
+          type: string
+        element_name:
+          description: Present when `element_name` is in `group_by`.
+          type: string
+        impressions:
+          description: "Impressions of the in-app message, or for a carousel, of the\
+            \ pages the row covers."
+          type: integer
+        clicks:
+          description: "Clicks on the row's elements, counted per `click_type`."
+          type: integer
+      type: object
+    InAppMessageStatsPayload:
+      example:
+        stats:
+        - page_name: page_name
+          clicks: 6
+          impressions: 0
+          element_name: element_name
+        - page_name: page_name
+          clicks: 6
+          impressions: 0
+          element_name: element_name
+      properties:
+        stats:
+          description: One row per group. Exactly one row when `group_by` is omitted.
+          items:
+            $ref: '#/components/schemas/InAppMessageStatsRow'
+          type: array
+      type: object
+    InAppMessageStatsResponse:
+      example:
+        payload:
+          stats:
+          - page_name: page_name
+            clicks: 6
+            impressions: 0
+            element_name: element_name
+          - page_name: page_name
+            clicks: 6
+            impressions: 0
+            element_name: element_name
+        success: true
+      properties:
+        success:
+          description: '`true` when the request succeeded.'
+          type: boolean
+        payload:
+          $ref: '#/components/schemas/InAppMessageStatsPayload'
+      type: object
+    CreateInAppMessageInput:
+      description: The in-app message definition.
+      example:
+        start_time: start_time
+        display_duration: 0
+        included_segment_ids:
+        - included_segment_ids
+        - included_segment_ids
+        name: YOUR_IN_APP_MESSAGE_NAME
+        end_time: end_time
+        excluded_segment_ids:
+        - excluded_segment_ids
+        - excluded_segment_ids
+        html: html
+        redisplay_limit: 1
+        triggers:
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        redisplay_delay: 6
+      properties:
+        name:
+          description: Name shown in the dashboard.
+          example: YOUR_IN_APP_MESSAGE_NAME
+          type: string
+        display_duration:
+          description: Seconds the in-app message stays on screen. `0` keeps it until
+            dismissed.
+          minimum: 0
+          type: integer
+        html:
+          description: The full HTML document to display. Limited to 20 distinct `data-onesignal-unique-label`
+            values.
+          type: string
+        start_time:
+          description: "When the in-app message becomes eligible to display, in ISO\
+            \ 8601 format. Defaults to now."
+          type: string
+        end_time:
+          description: "When the in-app message stops displaying, in ISO 8601 format.\
+            \ Must not be before `start_time`. Defaults to no end."
+          nullable: true
+          type: string
+        triggers:
+          description: "Trigger sets that decide when the in-app message shows. Maximum\
+            \ 30. Omit or send `[]` to show on app open."
+          items:
+            $ref: '#/components/schemas/InAppMessageTriggerSet'
+          maxItems: 30
+          type: array
+        redisplay_delay:
+          description: Seconds between showings to the same user. Send together with
+            `redisplay_limit`.
+          type: integer
+        redisplay_limit:
+          description: Maximum re-showings per user. Send together with `redisplay_delay`.
+            `2147483647` means unlimited.
+          type: integer
+        included_segment_ids:
+          description: UUIDs of the Segments the in-app message is shown to. Every
+            ID must be a Segment of this app.
+          items:
+            type: string
+          type: array
+        excluded_segment_ids:
+          description: UUIDs of the Segments the in-app message is never shown to.
+          items:
+            type: string
+          type: array
+      required:
+      - display_duration
+      - html
+      - name
+      type: object
+    CreateInAppMessageRequest:
+      example:
+        is_draft: true
+        in_app_message:
+          start_time: start_time
+          display_duration: 0
+          included_segment_ids:
+          - included_segment_ids
+          - included_segment_ids
+          name: YOUR_IN_APP_MESSAGE_NAME
+          end_time: end_time
+          excluded_segment_ids:
+          - excluded_segment_ids
+          - excluded_segment_ids
+          html: html
+          redisplay_limit: 1
+          triggers:
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          redisplay_delay: 6
+      properties:
+        is_draft:
+          description: '`true` saves the in-app message as a paused draft. `false`
+            publishes it.'
+          type: boolean
+        in_app_message:
+          $ref: '#/components/schemas/CreateInAppMessageInput'
+      required:
+      - in_app_message
+      - is_draft
+      type: object
+    UpdateInAppMessageInput:
+      description: "The in-app message definition. An update replaces the whole in-app\
+        \ message: `html`, `start_time`, `end_time`, and `triggers` are required on\
+        \ every request."
+      example:
+        start_time: start_time
+        display_duration: 0
+        included_segment_ids:
+        - included_segment_ids
+        - included_segment_ids
+        name: YOUR_IN_APP_MESSAGE_NAME
+        end_time: end_time
+        excluded_segment_ids:
+        - excluded_segment_ids
+        - excluded_segment_ids
+        html: html
+        redisplay_limit: 1
+        triggers:
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        - id: id
+          conditions:
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+          - kind: custom
+            property: property
+            id: id
+            value: ""
+            operator: greater
+        redisplay_delay: 6
+      properties:
+        name:
+          description: Name shown in the dashboard.
+          example: YOUR_IN_APP_MESSAGE_NAME
+          type: string
+        display_duration:
+          description: Seconds the in-app message stays on screen. `0` keeps it until
+            dismissed.
+          minimum: 0
+          type: integer
+        html:
+          description: "The full HTML document to display. Stored as a new version\
+            \ on every update, so it is required even when unchanged. Limited to 20\
+            \ distinct `data-onesignal-unique-label` values."
+          type: string
+        start_time:
+          description: "When the in-app message becomes eligible to display, in ISO\
+            \ 8601 format. Send the stored value back to keep it."
+          type: string
+        end_time:
+          description: "When the in-app message stops displaying, in ISO 8601 format.\
+            \ Must not be before `start_time`. The key is required. Send the stored\
+            \ value to keep it, or `null` for no end."
+          nullable: true
+          type: string
+        triggers:
+          description: "Trigger sets that decide when the in-app message shows. Maximum\
+            \ 30. The key is required. Send the stored sets to keep them, or `[]`\
+            \ to show on app open."
+          items:
+            $ref: '#/components/schemas/InAppMessageTriggerSet'
+          maxItems: 30
+          type: array
+        redisplay_delay:
+          description: Seconds between showings to the same user. Send together with
+            `redisplay_limit`. Omit both to keep the stored pair. Send both as `null`
+            to show the in-app message once.
+          nullable: true
+          type: integer
+        redisplay_limit:
+          description: Maximum re-showings per user. Send together with `redisplay_delay`.
+            `2147483647` means unlimited.
+          nullable: true
+          type: integer
+        included_segment_ids:
+          description: "UUIDs of the Segments the in-app message is shown to. Every\
+            \ ID must be a Segment of this app. Omit to keep the stored list. Send\
+            \ `[]` to clear it."
+          items:
+            type: string
+          type: array
+        excluded_segment_ids:
+          description: "UUIDs of the Segments the in-app message is never shown to.\
+            \ Omit to keep the stored list. Send `[]` to clear it."
+          items:
+            type: string
+          type: array
+      required:
+      - display_duration
+      - end_time
+      - html
+      - name
+      - start_time
+      - triggers
+      type: object
+    UpdateInAppMessageRequest:
+      example:
+        is_draft: true
+        in_app_message:
+          start_time: start_time
+          display_duration: 0
+          included_segment_ids:
+          - included_segment_ids
+          - included_segment_ids
+          name: YOUR_IN_APP_MESSAGE_NAME
+          end_time: end_time
+          excluded_segment_ids:
+          - excluded_segment_ids
+          - excluded_segment_ids
+          html: html
+          redisplay_limit: 1
+          triggers:
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          - id: id
+            conditions:
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+            - kind: custom
+              property: property
+              id: id
+              value: ""
+              operator: greater
+          redisplay_delay: 6
+      properties:
+        is_draft:
+          description: "`true` saves the in-app message paused, and pauses it if it\
+            \ was live. `false` publishes it, including an in-app message that was\
+            \ paused before this update."
+          type: boolean
+        in_app_message:
+          $ref: '#/components/schemas/UpdateInAppMessageInput'
+      required:
+      - in_app_message
+      - is_draft
+      type: object
+    SetInAppMessageEnabledRequest:
+      example:
+        enabled: true
+      properties:
+        enabled:
+          description: '`true` resumes delivery. `false` pauses it.'
+          type: boolean
+      required:
+      - enabled
+      type: object
     get_notification_history_request_body:
       properties:
         events:
@@ -10216,8 +12153,13 @@ components:
         email_warm_up:
           $ref: '#/components/schemas/EmailWarmUpRequest'
         sms_from:
-          description: "Channel: SMS\nPhone Number used to send SMS. Should be a registered\
-            \ Twilio phone number in E.164 format.\n"
+          description: "Channel: SMS\nThe ID of the sender used to send the SMS or\
+            \ MMS. The ID shows in parentheses next to the name of the sender in Settings\
+            \ > SMS / RCS setup > Senders. Depending on the sender, the ID is a UUID,\
+            \ a Messaging Service ID (e.g. `MGxxxxxxxxxxxxxxx`), or a phone number\
+            \ in E.164 format (e.g. `+12065550123`). Defaults to your default sender.\
+            \ If you use per-sender opt-out with a Messaging Service, use the Messaging\
+            \ Service ID, so that opt-outs from any of its numbers apply.\n"
           nullable: true
           type: string
           writeOnly: true
