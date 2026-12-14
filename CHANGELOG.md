@@ -1,5 +1,12 @@
 # Changelog
 
+## [5.22.0](https://github.com/OneSignal/onesignal-go-api/compare/v5.21.0...v5.22.0) (2026-12-14)
+
+### Features
+
+* add v5.22.0 package updates ([e7c3bdc](https://github.com/OneSignal/onesignal-go-api/commit/e7c3bdce302e199edfaaf96473f11ad3bada62b7))
+* add v5.22.0 package updates ([#151](https://github.com/OneSignal/onesignal-go-api/issues/151)) ([7e07820](https://github.com/OneSignal/onesignal-go-api/commit/7e078204e6c78806e62b1a760e83f882e93b7af6)), closes [OneSignal/api-client-libraries#500](https://github.com/OneSignal/api-client-libraries/issues/500) [OneSignal/api-client-libraries#499](https://github.com/OneSignal/api-client-libraries/issues/499)
+
 ## [5.21.0](https://github.com/OneSignal/onesignal-go-api/compare/v5.20.0...v5.21.0) (2026-12-07)
 
 ### Features
