@@ -11,6 +11,7 @@ Method | HTTP request | Description
 [**CreateApiKey**](DefaultApi.md#CreateApiKey) | **Post** /apps/{app_id}/auth/tokens | Create API key
 [**CreateApp**](DefaultApi.md#CreateApp) | **Post** /apps | Create an app
 [**CreateCustomEvents**](DefaultApi.md#CreateCustomEvents) | **Post** /apps/{app_id}/custom_events | Create custom events
+[**CreateInAppMessage**](DefaultApi.md#CreateInAppMessage) | **Post** /apps/{app_id}/in_app_messages | Create in-app message
 [**CreateJourney**](DefaultApi.md#CreateJourney) | **Post** /apps/{app_id}/journeys | Create journey
 [**CreateNotification**](DefaultApi.md#CreateNotification) | **Post** /notifications | Create notification
 [**CreateSegment**](DefaultApi.md#CreateSegment) | **Post** /apps/{app_id}/segments | Create Segment
@@ -19,6 +20,7 @@ Method | HTTP request | Description
 [**CreateUser**](DefaultApi.md#CreateUser) | **Post** /apps/{app_id}/users | 
 [**DeleteAlias**](DefaultApi.md#DeleteAlias) | **Delete** /apps/{app_id}/users/by/{alias_label}/{alias_id}/identity/{alias_label_to_delete} | 
 [**DeleteApiKey**](DefaultApi.md#DeleteApiKey) | **Delete** /apps/{app_id}/auth/tokens/{token_id} | Delete API key
+[**DeleteInAppMessage**](DefaultApi.md#DeleteInAppMessage) | **Delete** /apps/{app_id}/in_app_messages/{in_app_message_id} | Delete in-app message
 [**DeleteJourney**](DefaultApi.md#DeleteJourney) | **Delete** /apps/{app_id}/journeys/{journey_id} | Delete journey
 [**DeleteSegment**](DefaultApi.md#DeleteSegment) | **Delete** /apps/{app_id}/segments/{segment_id} | Delete Segment
 [**DeleteSubscription**](DefaultApi.md#DeleteSubscription) | **Delete** /apps/{app_id}/subscriptions/{subscription_id} | 
@@ -44,12 +46,14 @@ Method | HTTP request | Description
 [**GetSegments**](DefaultApi.md#GetSegments) | **Get** /apps/{app_id}/segments | Get Segments
 [**GetUser**](DefaultApi.md#GetUser) | **Get** /apps/{app_id}/users/by/{alias_label}/{alias_id} | 
 [**ListAuditLogs**](DefaultApi.md#ListAuditLogs) | **Get** /organizations/{organization_id}/audit_logs | List audit logs
+[**PauseOrResumeInAppMessage**](DefaultApi.md#PauseOrResumeInAppMessage) | **Put** /apps/{app_id}/in_app_messages/{in_app_message_id}/set_enabled | Pause or resume in-app message
 [**RotateApiKey**](DefaultApi.md#RotateApiKey) | **Post** /apps/{app_id}/auth/tokens/{token_id}/rotate | Rotate API key
 [**StartLiveActivity**](DefaultApi.md#StartLiveActivity) | **Post** /apps/{app_id}/activities/activity/{activity_type} | Start Live Activity
 [**TransferSubscription**](DefaultApi.md#TransferSubscription) | **Patch** /apps/{app_id}/subscriptions/{subscription_id}/owner | 
 [**UnsubscribeEmailWithToken**](DefaultApi.md#UnsubscribeEmailWithToken) | **Post** /apps/{app_id}/notifications/{notification_id}/unsubscribe | Unsubscribe with token
 [**UpdateApiKey**](DefaultApi.md#UpdateApiKey) | **Patch** /apps/{app_id}/auth/tokens/{token_id} | Update API key
 [**UpdateApp**](DefaultApi.md#UpdateApp) | **Put** /apps/{app_id} | Update an app
+[**UpdateInAppMessage**](DefaultApi.md#UpdateInAppMessage) | **Put** /apps/{app_id}/in_app_messages/{in_app_message_id} | Update in-app message
 [**UpdateJourney**](DefaultApi.md#UpdateJourney) | **Patch** /apps/{app_id}/journeys/{journey_id} | Update journey
 [**UpdateJourneyNode**](DefaultApi.md#UpdateJourneyNode) | **Patch** /apps/{app_id}/journeys/{journey_id}/nodes/{node_id} | Update journey node
 [**UpdateLiveActivity**](DefaultApi.md#UpdateLiveActivity) | **Post** /apps/{app_id}/live_activities/{activity_id}/notifications | Update a Live Activity via Push
@@ -59,6 +63,9 @@ Method | HTTP request | Description
 [**UpdateTemplate**](DefaultApi.md#UpdateTemplate) | **Patch** /templates/{template_id} | Update template
 [**UpdateUser**](DefaultApi.md#UpdateUser) | **Patch** /apps/{app_id}/users/by/{alias_label}/{alias_id} | 
 [**ViewApiKeys**](DefaultApi.md#ViewApiKeys) | **Get** /apps/{app_id}/auth/tokens | View API keys
+[**ViewInAppMessage**](DefaultApi.md#ViewInAppMessage) | **Get** /apps/{app_id}/in_app_messages/{in_app_message_id} | View in-app message
+[**ViewInAppMessageStats**](DefaultApi.md#ViewInAppMessageStats) | **Get** /apps/{app_id}/in_app_messages/{in_app_message_id}/stats | View in-app message stats
+[**ViewInAppMessages**](DefaultApi.md#ViewInAppMessages) | **Get** /apps/{app_id}/in_app_messages | View in-app messages
 [**ViewJourney**](DefaultApi.md#ViewJourney) | **Get** /apps/{app_id}/journeys/{journey_id} | View journey
 [**ViewJourneyStats**](DefaultApi.md#ViewJourneyStats) | **Get** /apps/{app_id}/journeys/{journey_id}/stats | View journey stats
 [**ViewJourneys**](DefaultApi.md#ViewJourneys) | **Get** /apps/{app_id}/journeys | View journeys
@@ -673,6 +680,88 @@ Name | Type | Description  | Notes
 ### Return type
 
 **map[string]interface{}**
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
+## CreateInAppMessage
+
+> InAppMessageIdResponse CreateInAppMessage(ctx, appId).CreateInAppMessageRequest(createInAppMessageRequest).Execute()
+
+Create in-app message
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    createInAppMessageRequest := *onesignal.NewCreateInAppMessageRequest(false, *onesignal.NewCreateInAppMessageInput("YOUR_IN_APP_MESSAGE_NAME", int32(123), "YOUR_HTML")) // CreateInAppMessageRequest | 
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.CreateInAppMessage(restAuth, appId).CreateInAppMessageRequest(createInAppMessageRequest).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.CreateInAppMessage``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `CreateInAppMessage`: InAppMessageIdResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.CreateInAppMessage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiCreateInAppMessageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **createInAppMessageRequest** | [**CreateInAppMessageRequest**](CreateInAppMessageRequest.md) |  | 
+
+### Return type
+
+[**InAppMessageIdResponse**](InAppMessageIdResponse.md)
 
 ### HTTP request headers
 
@@ -1416,6 +1505,89 @@ Name | Type | Description  | Notes
 ### Return type
 
 **map[string]interface{}**
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
+## DeleteInAppMessage
+
+> InAppMessageDeleteResponse DeleteInAppMessage(ctx, appId, inAppMessageId).Execute()
+
+Delete in-app message
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    inAppMessageId := "YOUR_IN_APP_MESSAGE_ID" // string | UUID of the in-app message to delete.
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.DeleteInAppMessage(restAuth, appId, inAppMessageId).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.DeleteInAppMessage``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `DeleteInAppMessage`: InAppMessageDeleteResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.DeleteInAppMessage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+**inAppMessageId** | **string** | UUID of the in-app message to delete. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiDeleteInAppMessageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**InAppMessageDeleteResponse**](InAppMessageDeleteResponse.md)
 
 ### HTTP request headers
 
@@ -3510,6 +3682,91 @@ Name | Type | Description  | Notes
 [[Back to README]](https://github.com/OneSignal/onesignal-go-api)
 
 
+## PauseOrResumeInAppMessage
+
+> InAppMessageStatusResponse PauseOrResumeInAppMessage(ctx, appId, inAppMessageId).SetInAppMessageEnabledRequest(setInAppMessageEnabledRequest).Execute()
+
+Pause or resume in-app message
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    inAppMessageId := "YOUR_IN_APP_MESSAGE_ID" // string | UUID of the in-app message to pause or resume.
+    setInAppMessageEnabledRequest := *onesignal.NewSetInAppMessageEnabledRequest(false) // SetInAppMessageEnabledRequest | 
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.PauseOrResumeInAppMessage(restAuth, appId, inAppMessageId).SetInAppMessageEnabledRequest(setInAppMessageEnabledRequest).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.PauseOrResumeInAppMessage``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `PauseOrResumeInAppMessage`: InAppMessageStatusResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.PauseOrResumeInAppMessage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+**inAppMessageId** | **string** | UUID of the in-app message to pause or resume. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiPauseOrResumeInAppMessageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **setInAppMessageEnabledRequest** | [**SetInAppMessageEnabledRequest**](SetInAppMessageEnabledRequest.md) |  | 
+
+### Return type
+
+[**InAppMessageStatusResponse**](InAppMessageStatusResponse.md)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
 ## RotateApiKey
 
 > CreateApiKeyResponse RotateApiKey(ctx, appId, tokenId).Execute()
@@ -4005,6 +4262,91 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**App**](App.md)
+
+### HTTP request headers
+
+- **Content-Type**: application/json
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
+## UpdateInAppMessage
+
+> InAppMessageIdResponse UpdateInAppMessage(ctx, appId, inAppMessageId).UpdateInAppMessageRequest(updateInAppMessageRequest).Execute()
+
+Update in-app message
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    inAppMessageId := "YOUR_IN_APP_MESSAGE_ID" // string | UUID of the in-app message to update.
+    updateInAppMessageRequest := *onesignal.NewUpdateInAppMessageRequest(false, *onesignal.NewUpdateInAppMessageInput("YOUR_IN_APP_MESSAGE_NAME", int32(123), "YOUR_HTML", "YOUR_START_TIME", "YOUR_END_TIME", []onesignal.InAppMessageTriggerSet{*onesignal.NewInAppMessageTriggerSet([]onesignal.InAppMessageTriggerCondition{*onesignal.NewInAppMessageTriggerCondition("custom", "greater")})})) // UpdateInAppMessageRequest | 
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.UpdateInAppMessage(restAuth, appId, inAppMessageId).UpdateInAppMessageRequest(updateInAppMessageRequest).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.UpdateInAppMessage``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `UpdateInAppMessage`: InAppMessageIdResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.UpdateInAppMessage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+**inAppMessageId** | **string** | UUID of the in-app message to update. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiUpdateInAppMessageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **updateInAppMessageRequest** | [**UpdateInAppMessageRequest**](UpdateInAppMessageRequest.md) |  | 
+
+### Return type
+
+[**InAppMessageIdResponse**](InAppMessageIdResponse.md)
 
 ### HTTP request headers
 
@@ -4771,6 +5113,268 @@ Name | Type | Description  | Notes
 ### Return type
 
 [**ApiKeyTokensListResponse**](ApiKeyTokensListResponse.md)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
+## ViewInAppMessage
+
+> InAppMessageDetailResponse ViewInAppMessage(ctx, appId, inAppMessageId).Execute()
+
+View in-app message
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    inAppMessageId := "YOUR_IN_APP_MESSAGE_ID" // string | UUID of the in-app message to retrieve.
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.ViewInAppMessage(restAuth, appId, inAppMessageId).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.ViewInAppMessage``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `ViewInAppMessage`: InAppMessageDetailResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.ViewInAppMessage`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+**inAppMessageId** | **string** | UUID of the in-app message to retrieve. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiViewInAppMessageRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+
+### Return type
+
+[**InAppMessageDetailResponse**](InAppMessageDetailResponse.md)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
+## ViewInAppMessageStats
+
+> InAppMessageStatsResponse ViewInAppMessageStats(ctx, appId, inAppMessageId).GroupBy(groupBy).ClickType(clickType).PageNames(pageNames).ElementNames(elementNames).ShowDeletedPages(showDeletedPages).ShowDeletedElements(showDeletedElements).Execute()
+
+View in-app message stats
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    inAppMessageId := "YOUR_IN_APP_MESSAGE_ID" // string | UUID of the in-app message to retrieve stats for.
+    groupBy := []string{"page_name"} // []string | Dimensions each row is grouped by: `page_name`, `element_name`, or both, comma-separated. Omit for a single row of totals for the whole in-app message. (optional)
+    clickType := "clickType_example" // string | Which clicks the `clicks` field counts. `all` counts every click. `first` counts only the first click a user makes on the in-app message. Later clicks on any element are not counted. (optional) (default to "all")
+    pageNames := []string{"YOUR_INNER"} // []string | Only include these pages, comma-separated. Requires `page_name` in `group_by`. (optional)
+    elementNames := []string{"YOUR_INNER"} // []string | Only include these clickable elements, comma-separated. For custom HTML in-app messages, element names are the `data-onesignal-unique-label` values. Requires `element_name` in `group_by`. (optional)
+    showDeletedPages := true // bool | Include pages that have been removed from the in-app message. No effect without `group_by`. (optional) (default to false)
+    showDeletedElements := true // bool | Include clickable elements that have been removed from the in-app message. No effect without `group_by`. (optional) (default to false)
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.ViewInAppMessageStats(restAuth, appId, inAppMessageId).GroupBy(groupBy).ClickType(clickType).PageNames(pageNames).ElementNames(elementNames).ShowDeletedPages(showDeletedPages).ShowDeletedElements(showDeletedElements).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.ViewInAppMessageStats``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `ViewInAppMessageStats`: InAppMessageStatsResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.ViewInAppMessageStats`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+**inAppMessageId** | **string** | UUID of the in-app message to retrieve stats for. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiViewInAppMessageStatsRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+
+ **groupBy** | **[]string** | Dimensions each row is grouped by: &#x60;page_name&#x60;, &#x60;element_name&#x60;, or both, comma-separated. Omit for a single row of totals for the whole in-app message. | 
+ **clickType** | **string** | Which clicks the &#x60;clicks&#x60; field counts. &#x60;all&#x60; counts every click. &#x60;first&#x60; counts only the first click a user makes on the in-app message. Later clicks on any element are not counted. | [default to &quot;all&quot;]
+ **pageNames** | **[]string** | Only include these pages, comma-separated. Requires &#x60;page_name&#x60; in &#x60;group_by&#x60;. | 
+ **elementNames** | **[]string** | Only include these clickable elements, comma-separated. For custom HTML in-app messages, element names are the &#x60;data-onesignal-unique-label&#x60; values. Requires &#x60;element_name&#x60; in &#x60;group_by&#x60;. | 
+ **showDeletedPages** | **bool** | Include pages that have been removed from the in-app message. No effect without &#x60;group_by&#x60;. | [default to false]
+ **showDeletedElements** | **bool** | Include clickable elements that have been removed from the in-app message. No effect without &#x60;group_by&#x60;. | [default to false]
+
+### Return type
+
+[**InAppMessageStatsResponse**](InAppMessageStatsResponse.md)
+
+### HTTP request headers
+
+- **Content-Type**: Not defined
+- **Accept**: application/json
+
+[[Back to top]](#) [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference)
+[[Back to README]](https://github.com/OneSignal/onesignal-go-api)
+
+
+## ViewInAppMessages
+
+> InAppMessageListResponse ViewInAppMessages(ctx, appId).Limit(limit).Offset(offset).Execute()
+
+View in-app messages
+
+
+
+### Authorization
+
+[rest_api_key](https://github.com/OneSignal/onesignal-go-api#configuration)
+
+### Example
+
+```go
+package main
+
+import (
+    "context"
+    "fmt"
+    "os"
+
+    "github.com/OneSignal/onesignal-go-api/v5"
+)
+
+func main() {
+    appId := "YOUR_APP_ID" // string | Your OneSignal App ID in UUID v4 format.
+    limit := int32(20) // int32 | In-app messages per page, up to `20`. A larger value returns `20`. A value below `1` also returns `20`. (optional) (default to 20)
+    offset := int32(0) // int32 | Number of in-app messages to skip. (optional) (default to 0)
+
+    configuration := onesignal.NewConfiguration()
+    apiClient := onesignal.NewAPIClient(configuration)
+
+    restAuth := context.WithValue(context.Background(), onesignal.RestApiKey, "YOUR_REST_API_KEY") // App REST API key required for most endpoints
+
+    resp, r, err := apiClient.DefaultApi.ViewInAppMessages(restAuth, appId).Limit(limit).Offset(offset).Execute()
+
+    if err != nil {
+        fmt.Fprintf(os.Stderr, "Error when calling `DefaultApi.ViewInAppMessages``: %v\n", err)
+        fmt.Fprintf(os.Stderr, "Full HTTP response: %v\n", r)
+        if apiErr, ok := err.(*onesignal.GenericOpenAPIError); ok {
+            // ErrorMessages() flattens any error-envelope shape to a []string;
+            // the raw body remains on Body().
+            fmt.Fprintf(os.Stderr, "Error Messages: %v\n", apiErr.ErrorMessages())
+            fmt.Fprintf(os.Stderr, "Response Body: %s\n", apiErr.Body())
+        }
+    }
+    // response from `ViewInAppMessages`: InAppMessageListResponse
+    fmt.Fprintf(os.Stdout, "Response from `DefaultApi.ViewInAppMessages`: %v\n", resp)
+}
+```
+
+### Path Parameters
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+**ctx** | **context.Context** | context for authentication, logging, cancellation, deadlines, tracing, etc.
+**appId** | **string** | Your OneSignal App ID in UUID v4 format. | 
+
+### Other Parameters
+
+Other parameters are passed through a pointer to a apiViewInAppMessagesRequest struct via the builder pattern
+
+
+Name | Type | Description  | Notes
+------------- | ------------- | ------------- | -------------
+
+ **limit** | **int32** | In-app messages per page, up to &#x60;20&#x60;. A larger value returns &#x60;20&#x60;. A value below &#x60;1&#x60; also returns &#x60;20&#x60;. | [default to 20]
+ **offset** | **int32** | Number of in-app messages to skip. | [default to 0]
+
+### Return type
+
+[**InAppMessageListResponse**](InAppMessageListResponse.md)
 
 ### HTTP request headers
 

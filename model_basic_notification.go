@@ -231,7 +231,7 @@ type BasicNotification struct {
 	// Channel: Email Set to \"warmup\" to send this as an Auto Warm Up campaign: a single campaign delivered gradually to your audience over several days, so you don't have to pace sends manually. OneSignal generates a sending schedule based on your past delivery volumes, scheduled Auto Warm Up emails, and the size of your current audience. When set, `email_warm_up` is required and describes the campaign's stages and (optionally) its scheduling strategy. `send_after` cannot be combined with `kind: \"warmup\"`. The campaign will be scheduled to begin at its first stage's `start` time. Only supported for Email notifications. 
 	Kind NullableString `json:"kind,omitempty"`
 	EmailWarmUp NullableEmailWarmUpRequest `json:"email_warm_up,omitempty"`
-	// Channel: SMS Phone Number used to send SMS. Should be a registered Twilio phone number in E.164 format. 
+	// Channel: SMS The ID of the sender used to send the SMS or MMS. The ID shows in parentheses next to the name of the sender in Settings > SMS / RCS setup > Senders. Depending on the sender, the ID is a UUID, a Messaging Service ID (e.g. `MGxxxxxxxxxxxxxxx`), or a phone number in E.164 format (e.g. `+12065550123`). Defaults to your default sender. If you use per-sender opt-out with a Messaging Service, use the Messaging Service ID, so that opt-outs from any of its numbers apply. 
 	SmsFrom NullableString `json:"sms_from,omitempty"`
 	// Channel: SMS URLs for the media files to be attached to the SMS content. Limit: 10 media urls with a total max. size of 5MBs. 
 	SmsMediaUrls []string `json:"sms_media_urls,omitempty"`
