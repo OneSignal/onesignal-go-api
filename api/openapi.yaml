@@ -2385,9 +2385,18 @@ paths:
                   description: "Set to true to include unsubscribed subscriptions\
                     \ in the export. Defaults to false when segment_id or segment_name\
                     \ is provided, so segment-filtered exports only return subscribed\
-                    \ subscriptions. Defaults to true when no segment is provided."
+                    \ subscriptions. Defaults to true when no segment is provided.\
+                    \ Cannot be sent with a subscription_status filter in subscription_filters."
                   nullable: true
                   type: boolean
+                subscription_filters:
+                  description: "Filters that choose which Subscriptions of the segment's\
+                    \ users are exported. A Subscription is exported only when it\
+                    \ matches every filter. Requires segment_id or segment_name, and\
+                    \ user-based segmentation enabled for the app."
+                  items:
+                    $ref: '#/components/schemas/ExportSubscriptionsFilter'
+                  type: array
               title: export_subscriptions_request_body
               type: object
       responses:
@@ -6314,6 +6323,39 @@ components:
           items:
             type: string
           type: array
+      type: object
+    ExportSubscriptionsFilter:
+      properties:
+        field:
+          description: "The Subscription property to filter on. device_type selects\
+            \ one platform, such as iOS push or email. channel selects one messaging\
+            \ channel: push, email, or SMS. subscription_status selects only subscribed\
+            \ or only unsubscribed Subscriptions. last_active selects Subscriptions\
+            \ last active before or after a timestamp."
+          enum:
+          - device_type
+          - channel
+          - subscription_status
+          - last_active
+          type: string
+        relation:
+          description: "The comparison operator. Use = for every field except last_active,\
+            \ which takes lt (before) or gt (after)."
+          enum:
+          - =
+          - lt
+          - gt
+          type: string
+        value:
+          description: "The value to compare against. A subscription type such as\
+            \ iOSPush for device_type. push, email, or sms for channel. subscribed\
+            \ or unsubscribed for subscription_status. A Unix timestamp in seconds\
+            \ for last_active, sent as a string such as 1794614400, not as an integer."
+          type: string
+      required:
+      - field
+      - relation
+      - value
       type: object
     ExportSubscriptionsSuccessResponse:
       example:
@@ -11351,9 +11393,18 @@ components:
           description: "Set to true to include unsubscribed subscriptions in the export.\
             \ Defaults to false when segment_id or segment_name is provided, so segment-filtered\
             \ exports only return subscribed subscriptions. Defaults to true when\
-            \ no segment is provided."
+            \ no segment is provided. Cannot be sent with a subscription_status filter\
+            \ in subscription_filters."
           nullable: true
           type: boolean
+        subscription_filters:
+          description: "Filters that choose which Subscriptions of the segment's users\
+            \ are exported. A Subscription is exported only when it matches every\
+            \ filter. Requires segment_id or segment_name, and user-based segmentation\
+            \ enabled for the app."
+          items:
+            $ref: '#/components/schemas/ExportSubscriptionsFilter'
+          type: array
       title: export_subscriptions_request_body
       type: object
     BasicNotification_allOf_android_background_layout:
