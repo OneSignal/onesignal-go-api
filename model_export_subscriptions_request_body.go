@@ -24,8 +24,10 @@ type ExportSubscriptionsRequestBody struct {
 	SegmentName *string `json:"segment_name,omitempty"`
 	// The ID of a segment to filter the export, as a UUID. Only subscriptions that belong to this segment are included in the CSV. Cannot be sent with segment_name. Omit both fields to export all subscriptions in the app.
 	SegmentId *string `json:"segment_id,omitempty"`
-	// Set to true to include unsubscribed subscriptions in the export. Defaults to false when segment_id or segment_name is provided, so segment-filtered exports only return subscribed subscriptions. Defaults to true when no segment is provided.
+	// Set to true to include unsubscribed subscriptions in the export. Defaults to false when segment_id or segment_name is provided, so segment-filtered exports only return subscribed subscriptions. Defaults to true when no segment is provided. Cannot be sent with a subscription_status filter in subscription_filters.
 	IncludeUnsubscribed NullableBool `json:"include_unsubscribed,omitempty"`
+	// Filters that choose which Subscriptions of the segment's users are exported. A Subscription is exported only when it matches every filter. Requires segment_id or segment_name, and user-based segmentation enabled for the app.
+	SubscriptionFilters []ExportSubscriptionsFilter `json:"subscription_filters,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -218,6 +220,38 @@ func (o *ExportSubscriptionsRequestBody) UnsetIncludeUnsubscribed() {
 	o.IncludeUnsubscribed.Unset()
 }
 
+// GetSubscriptionFilters returns the SubscriptionFilters field value if set, zero value otherwise.
+func (o *ExportSubscriptionsRequestBody) GetSubscriptionFilters() []ExportSubscriptionsFilter {
+	if o == nil || o.SubscriptionFilters == nil {
+		var ret []ExportSubscriptionsFilter
+		return ret
+	}
+	return o.SubscriptionFilters
+}
+
+// GetSubscriptionFiltersOk returns a tuple with the SubscriptionFilters field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *ExportSubscriptionsRequestBody) GetSubscriptionFiltersOk() ([]ExportSubscriptionsFilter, bool) {
+	if o == nil || o.SubscriptionFilters == nil {
+		return nil, false
+	}
+	return o.SubscriptionFilters, true
+}
+
+// HasSubscriptionFilters returns a boolean if a field has been set.
+func (o *ExportSubscriptionsRequestBody) HasSubscriptionFilters() bool {
+	if o != nil && o.SubscriptionFilters != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetSubscriptionFilters gets a reference to the given []ExportSubscriptionsFilter and assigns it to the SubscriptionFilters field.
+func (o *ExportSubscriptionsRequestBody) SetSubscriptionFilters(v []ExportSubscriptionsFilter) {
+	o.SubscriptionFilters = v
+}
+
 func (o ExportSubscriptionsRequestBody) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
 	if o.ExtraFields != nil {
@@ -234,6 +268,9 @@ func (o ExportSubscriptionsRequestBody) MarshalJSON() ([]byte, error) {
 	}
 	if o.IncludeUnsubscribed.IsSet() {
 		toSerialize["include_unsubscribed"] = o.IncludeUnsubscribed.Get()
+	}
+	if o.SubscriptionFilters != nil {
+		toSerialize["subscription_filters"] = o.SubscriptionFilters
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -258,6 +295,7 @@ func (o *ExportSubscriptionsRequestBody) UnmarshalJSON(bytes []byte) (err error)
 		delete(additionalProperties, "segment_name")
 		delete(additionalProperties, "segment_id")
 		delete(additionalProperties, "include_unsubscribed")
+		delete(additionalProperties, "subscription_filters")
 		o.AdditionalProperties = additionalProperties
 	}
 

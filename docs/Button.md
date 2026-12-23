@@ -7,6 +7,7 @@ Name | Type | Description | Notes
 **Id** | **string** |  | 
 **Text** | Pointer to **string** |  | [optional] 
 **Icon** | Pointer to **string** |  | [optional] 
+**IconType** | Pointer to **string** | iOS 15+ only. Whether icon names a template image bundled in your app (custom) or an SF Symbol (system). Use custom or system. Defaults to custom when icon is set. | [optional] 
 
 ## Methods
 
@@ -96,6 +97,31 @@ SetIcon sets Icon field to given value.
 `func (o *Button) HasIcon() bool`
 
 HasIcon returns a boolean if a field has been set.
+
+### GetIconType
+
+`func (o *Button) GetIconType() string`
+
+GetIconType returns the IconType field if non-nil, zero value otherwise.
+
+### GetIconTypeOk
+
+`func (o *Button) GetIconTypeOk() (*string, bool)`
+
+GetIconTypeOk returns a tuple with the IconType field if it's non-nil, zero value otherwise
+and a boolean to check if the value has been set.
+
+### SetIconType
+
+`func (o *Button) SetIconType(v string)`
+
+SetIconType sets IconType field to given value.
+
+### HasIconType
+
+`func (o *Button) HasIconType() bool`
+
+HasIconType returns a boolean if a field has been set.
 
 
 [[Back to API list]](https://github.com/OneSignal/onesignal-go-api#full-api-reference) [[Back to README]](https://github.com/OneSignal/onesignal-go-api)
