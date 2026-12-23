@@ -19,6 +19,8 @@ type Button struct {
 	Id string `json:"id"`
 	Text *string `json:"text,omitempty"`
 	Icon *string `json:"icon,omitempty"`
+	// iOS 15+ only. Whether icon names a template image bundled in your app (custom) or an SF Symbol (system). Use custom or system. Defaults to custom when icon is set.
+	IconType *string `json:"icon_type,omitempty"`
 	AdditionalProperties map[string]interface{}
 }
 
@@ -130,6 +132,38 @@ func (o *Button) SetIcon(v string) {
 	o.Icon = &v
 }
 
+// GetIconType returns the IconType field value if set, zero value otherwise.
+func (o *Button) GetIconType() string {
+	if o == nil || o.IconType == nil {
+		var ret string
+		return ret
+	}
+	return *o.IconType
+}
+
+// GetIconTypeOk returns a tuple with the IconType field value if set, nil otherwise
+// and a boolean to check if the value has been set.
+func (o *Button) GetIconTypeOk() (*string, bool) {
+	if o == nil || o.IconType == nil {
+		return nil, false
+	}
+	return o.IconType, true
+}
+
+// HasIconType returns a boolean if a field has been set.
+func (o *Button) HasIconType() bool {
+	if o != nil && o.IconType != nil {
+		return true
+	}
+
+	return false
+}
+
+// SetIconType gets a reference to the given string and assigns it to the IconType field.
+func (o *Button) SetIconType(v string) {
+	o.IconType = &v
+}
+
 func (o Button) MarshalJSON() ([]byte, error) {
 	toSerialize := map[string]interface{}{}
 	if true {
@@ -140,6 +174,9 @@ func (o Button) MarshalJSON() ([]byte, error) {
 	}
 	if o.Icon != nil {
 		toSerialize["icon"] = o.Icon
+	}
+	if o.IconType != nil {
+		toSerialize["icon_type"] = o.IconType
 	}
 
 	for key, value := range o.AdditionalProperties {
@@ -162,6 +199,7 @@ func (o *Button) UnmarshalJSON(bytes []byte) (err error) {
 		delete(additionalProperties, "id")
 		delete(additionalProperties, "text")
 		delete(additionalProperties, "icon")
+		delete(additionalProperties, "icon_type")
 		o.AdditionalProperties = additionalProperties
 	}
 
